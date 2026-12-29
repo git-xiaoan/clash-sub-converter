@@ -35,7 +35,6 @@
 	window.onUaCustomInput = CP.settings.onUaCustomInput;
 	window.onGroupSearch = CP.groups.onSearch;
 	window.onGroupFilter = CP.groups.onFilter;
-	window.onPageSize = CP.groups.onPageSize;
 	window.gotoPage = CP.groups.gotoPage;
 	window.resetAll = CP.groups.resetAll;
 	window.restoreAllGroups = function () {

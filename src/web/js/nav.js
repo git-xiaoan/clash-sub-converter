@@ -17,6 +17,8 @@
 		document.querySelectorAll('.page').forEach(function (p) {
 			p.classList.toggle('active', p.id === 'page-' + name);
 		});
+		// 分组表格的每页行数取决于窗口高度，页面显示后才能量准
+		if (name === 'groups' && CP.groups) CP.groups.render();
 		if (history.replaceState) history.replaceState(null, '', '#' + name);
 	}
 

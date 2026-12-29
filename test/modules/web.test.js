@@ -74,7 +74,6 @@ const PRESET_IDS = [
 	'proxyChoices',
 	'groupSearch',
 	'groupFilter',
-	'pageSize',
 	'groupRows',
 	'groupEmpty',
 	'pagerInfo',
@@ -281,7 +280,7 @@ test('前端 groups：搜索与筛选改变当前页数据量', () => {
 	assert.match(pagerInfo.textContent, /已启用 13|共 25 个分组（已启用 13）/);
 });
 
-test('前端 groups：翻页 / 每页条数 / 搜索重置到第 1 页', () => {
+test('前端 groups：翻页 / 搜索重置到第 1 页', () => {
 	const { CP, elements } = loadFrontend();
 	seedGroups(CP);
 	CP.view.page = 1;
@@ -292,10 +291,9 @@ test('前端 groups：翻页 / 每页条数 / 搜索重置到第 1 页', () => {
 	CP.groups.gotoPage(-1);
 	assert.equal(CP.view.page, 1);
 
-	elements.get('pageSize').value = '20';
-	CP.groups.onPageSize();
-	assert.equal(CP.view.size, 20);
-	assert.equal(CP.view.page, 1);
+	// 无窗口尺寸时保持既有每页条数（浏览器里由窗口高度重算）
+	CP.groups.render();
+	assert.equal(CP.view.size, 10);
 
 	CP.view.page = 3;
 	elements.get('groupSearch').value = '分组 1';

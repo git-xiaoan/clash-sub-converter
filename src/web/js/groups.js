@@ -6,12 +6,19 @@
  *
  * 表格每页只渲染 view.size 行；操作按钮带 data-idx（state.groups 下标），
  * 不是当前页下标 —— 否则翻页后编辑会改错分组。
+ *
+ * view.size 由窗口高度算出（表格区铺满剩余高度），窗口尺寸变化或切回本页时重算。
  */
 (function (CP) {
 	'use strict';
 
 	var state = CP.state;
 	var view = CP.view;
+
+	/** 表格行高兜底值（首屏还没有行可量时用） */
+	var FALLBACK_ROW_H = 38;
+	/** 每页至少渲染的行数，避免极矮窗口下只剩一行 */
+	var MIN_ROWS = 3;
 
 	// ===================== 筛选与分页 =====================
 
@@ -30,6 +37,37 @@
 		else if (view.filter === 'disabled') list = list.filter(g => !g.enabled);
 		else if (view.filter === 'customized') list = list.filter(g => g.customized);
 		return list;
+	}
+
+	/**
+	 * 当前窗口能容纳的行数（不含表头）。
+	 *
+	 * 返回 0 表示页面未显示或无法测量（隐藏时尺寸不可信），调用方保持原值。
+	 */
+	function rowsFit(wrap) {
+		if (!wrap || wrap.offsetParent === null) return 0;
+		if (!window.innerHeight) return 0;
+
+		var card = wrap.parentElement;
+		var pageWrap = card && card.parentElement ? card.parentElement.parentElement : null;
+		var pager = card ? card.querySelector('.pager') : null;
+		var thead = wrap.querySelector('thead');
+		var row = wrap.querySelector('tbody tr');
+
+		// 换算成文档坐标：页面可能处于滚动状态，直接拿视口坐标会算错
+		var topDoc = wrap.getBoundingClientRect().top + (window.scrollY || 0);
+		var styleOf = function (el) {
+			if (!el || typeof getComputedStyle !== 'function') return 0;
+			var cs = getComputedStyle(el);
+			return (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.marginBottom) || 0);
+		};
+		var reserved = (pager ? pager.offsetHeight : 0) + styleOf(card) + styleOf(pageWrap);
+
+		var avail = window.innerHeight - topDoc - reserved;
+		var headH = thead ? thead.offsetHeight : 0;
+		var rowH = row && row.offsetHeight > 0 ? row.offsetHeight : FALLBACK_ROW_H;
+
+		return Math.max(MIN_ROWS, Math.floor((avail - headH) / rowH));
 	}
 
 	// ===================== 渲染 =====================
@@ -115,15 +153,14 @@
 			.join('');
 	}
 
-	function render() {
-		if (!CP.$('groupRows')) return;
-
+	/** 按当前 view.page / view.size 渲染表格行与分页器 */
+	function paint(tbody) {
 		var list = filteredGroups();
 		var pages = Math.max(1, Math.ceil(list.length / view.size));
 		if (view.page > pages) view.page = pages;
 		var start = (view.page - 1) * view.size;
 
-		CP.$('groupRows').innerHTML = list
+		tbody.innerHTML = list
 			.slice(start, start + view.size)
 			.map(renderRow)
 			.join('');
@@ -143,6 +180,24 @@
 		renderPager(pages);
 		renderNavCount();
 		renderRemoved();
+	}
+
+	function render() {
+		var tbody = CP.$('groupRows');
+		if (!tbody) return;
+
+		var wrap = typeof tbody.closest === 'function' ? tbody.closest('.table-wrap') : null;
+
+		var fit = rowsFit(wrap);
+		if (fit) view.size = fit;
+		paint(tbody);
+
+		// 首屏 tbody 为空时按兜底行高估算，渲染后有了真实行高再校正一次
+		fit = rowsFit(wrap);
+		if (fit && fit !== view.size) {
+			view.size = fit;
+			paint(tbody);
+		}
 	}
 
 	// ===================== 表格操作 =====================
@@ -193,12 +248,6 @@
 
 	function onFilter() {
 		view.filter = CP.$('groupFilter').value;
-		view.page = 1;
-		render();
-	}
-
-	function onPageSize() {
-		view.size = Number(CP.$('pageSize').value) || 10;
 		view.page = 1;
 		render();
 	}
@@ -298,6 +347,16 @@
 				if (btn) restoreGroups([btn.getAttribute('data-restore')]);
 			});
 		}
+
+		// 窗口尺寸变化后每页行数跟着变，防抖合并连续拖动
+		if (window.addEventListener) {
+			var resizeTimer = null;
+			window.addEventListener('resize', function () {
+				clearTimeout(resizeTimer);
+				resizeTimer = setTimeout(render, 120);
+			});
+		}
+
 		CP.onRender(render);
 	}
 
@@ -308,7 +367,6 @@
 		restoreGroups: restoreGroups,
 		onSearch: onSearch,
 		onFilter: onFilter,
-		onPageSize: onPageSize,
 		gotoPage: gotoPage,
 	};
 })(window.CP);

@@ -25,7 +25,10 @@
 	/** UA 预设（来自 /api/user-agents） */
 	var uaPresets = [];
 
-	/** 表格视图状态（分页 / 筛选 / 搜索） */
+	/**
+	 * 表格视图状态（分页 / 筛选 / 搜索）。
+	 * size 由窗口高度自适应（见 groups.js rowsFit），10 只是量不到时的兜底。
+	 */
 	var view = { page: 1, size: 10, search: '', filter: 'all' };
 
 	var saveTimer = null;
