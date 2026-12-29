@@ -80,10 +80,7 @@ test('规则文本：normalizeRuleList 去重、报错带序号', () => {
 	]);
 	assert.deepEqual(out, ['DOMAIN,a.com', 'DOMAIN-SUFFIX,b.com']);
 
-	assert.throws(
-		() => normalizeRuleList(['DOMAIN,a.com', 'DOMAIN-KEYWORD,a b']),
-		/第 2 条规则/,
-	);
+	assert.throws(() => normalizeRuleList(['DOMAIN,a.com', 'DOMAIN-KEYWORD,a b']), /第 2 条规则/);
 	// 文本形式的不可编辑类型走「格式无效」分支；结构化对象才走「类型不支持」
 	assert.throws(() => normalizeRuleList(['MATCH,DIRECT']), /第 1 条规则格式无效/);
 	assert.throws(
@@ -157,7 +154,10 @@ test('别名匹配：去掉 (?i) 前缀；单独 (?i) 不匹配任何分组', ()
 	assert.equal(opts1.netflix, false, 'include 未命中项应关闭');
 
 	const opts2 = parseRuleOptions('(?i)');
-	assert.ok(Object.values(opts2).every(v => v === true), '空模式不应改动任何开关');
+	assert.ok(
+		Object.values(opts2).every(v => v === true),
+		'空模式不应改动任何开关',
+	);
 });
 
 test('别名匹配：非法正则退化为允许词边界字面量匹配', () => {
@@ -172,7 +172,10 @@ test('别名匹配：非法正则退化为允许词边界字面量匹配', () =>
 test('别名匹配：超长模式被忽略', () => {
 	const long = 'a'.repeat(3000);
 	const opts = parseRuleOptions(undefined, long);
-	assert.ok(Object.values(opts).every(v => v === true), '超长模式应被忽略');
+	assert.ok(
+		Object.values(opts).every(v => v === true),
+		'超长模式应被忽略',
+	);
 });
 
 // ===================== index / generateRules =====================

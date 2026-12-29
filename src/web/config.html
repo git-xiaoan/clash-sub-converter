@@ -118,8 +118,7 @@
 
 					<div class="hint warn">
 						⚠️ 模板字段选「自定义模板」却把地址留空 = 完全不会转换。OpenClash 的逻辑是
-						「模板为空 →
-						直接下载原始订阅」，请求不会到达本服务，你看到的仍是原配置。
+						「模板为空 → 直接下载原始订阅」，请求不会到达本服务，你看到的仍是原配置。
 					</div>
 					<div class="hint danger">
 						⚠️ OpenClash 默认填的是 <code>api.asailor.org</code> —— 那是第三方公共服务，
@@ -347,7 +346,8 @@
 				<div class="card">
 					<h2>分组与规则</h2>
 					<div class="desc">
-						分组清单由出厂目录（内置分组 + <code>resources/rules/</code> 里的规则文件）自动算出：
+						分组清单由出厂目录（内置分组 +
+						<code>resources/rules/</code> 里的规则文件）自动算出：
 						新增规则文件重启后自动出现，删除的分组记在配置里，可随时恢复。
 					</div>
 
@@ -368,7 +368,9 @@
 						</select>
 						<span class="spacer"></span>
 						<div class="toolbar-actions">
-							<button class="btn btn-primary" onclick="newGroup()">＋ 新建分组</button>
+							<button class="btn btn-primary" onclick="newGroup()">
+								＋ 新建分组
+							</button>
 							<button class="btn btn-danger" onclick="resetAll()">
 								↺ 恢复默认配置
 							</button>

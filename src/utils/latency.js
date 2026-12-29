@@ -99,7 +99,8 @@ async function probe(type, value, options = {}) {
 	}
 
 	const port = Number(options.port) > 0 ? Number(options.port) : DEFAULT_PORT;
-	const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : DEFAULT_TIMEOUT_MS;
+	const timeoutMs =
+		Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : DEFAULT_TIMEOUT_MS;
 
 	// 1. DNS 解析（本身是 IP 时跳过）
 	const dnsStart = Date.now();
@@ -126,11 +127,7 @@ async function probe(type, value, options = {}) {
 	// 2. TCP 建连
 	const tcpStart = Date.now();
 	try {
-		await withTimeout(
-			() => connect(ip, port, timeoutMs),
-			timeoutMs + 500,
-			'TCP 连接超时',
-		);
+		await withTimeout(() => connect(ip, port, timeoutMs), timeoutMs + 500, 'TCP 连接超时');
 	} catch (err) {
 		return {
 			supported: true,

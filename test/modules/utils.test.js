@@ -84,10 +84,7 @@ test('节点校验：必需字段缺失被拦下', () => {
 		validateProxy({ type: 'trojan', server: 'a.com', port: 443 }).reason,
 		/缺少必需字段 password/,
 	);
-	assert.equal(
-		validateProxy({ type: 'vmess', server: 'a.com', port: 443, uuid: 'u' }).ok,
-		true,
-	);
+	assert.equal(validateProxy({ type: 'vmess', server: 'a.com', port: 443, uuid: 'u' }).ok, true);
 });
 
 test('节点校验：端口必须是 1~65535 的整数', () => {
@@ -109,8 +106,13 @@ test('节点校验：type 缺失、server 含空白或斜杠被拒绝', () => {
 test('节点校验：0 与 false 不算缺失，但空串算', () => {
 	// ss 要求 cipher + password
 	assert.equal(
-		validateProxy({ type: 'ss', server: 'a.com', port: 80, cipher: 'aes-128-gcm', password: '' })
-			.ok,
+		validateProxy({
+			type: 'ss',
+			server: 'a.com',
+			port: 80,
+			cipher: 'aes-128-gcm',
+			password: '',
+		}).ok,
 		false,
 		'password 空串应视为缺失',
 	);
@@ -159,10 +161,10 @@ test('元信息：精确头优先，其次兼容 *-name 变体', () => {
 });
 
 test('元信息：parseUserInfo 只取四个字段，空值跳过', () => {
-	assert.deepEqual(
-		parseUserInfo('upload=1; download=2; total=; expire=; junk=9'),
-		{ upload: 1, download: 2 },
-	);
+	assert.deepEqual(parseUserInfo('upload=1; download=2; total=; expire=; junk=9'), {
+		upload: 1,
+		download: 2,
+	});
 	assert.equal(parseUserInfo(''), null);
 	assert.equal(parseUserInfo('nonsense'), null);
 });
@@ -224,10 +226,7 @@ test('元信息：parseFileName 取 filename*，去掉危险字符', () => {
 });
 
 test('元信息：buildContentDisposition ASCII 直接用，非 ASCII 走 RFC 5987', () => {
-	assert.equal(
-		buildContentDisposition('sub.yaml'),
-		'attachment; filename="sub.yaml"',
-	);
+	assert.equal(buildContentDisposition('sub.yaml'), 'attachment; filename="sub.yaml"');
 
 	const cn = buildContentDisposition('落云.yaml');
 	assert.match(cn, /filename="subscription\.yaml"/);

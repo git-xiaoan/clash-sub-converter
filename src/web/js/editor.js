@@ -98,8 +98,7 @@
 				.join('') +
 			'</select>';
 
-		html +=
-			'<input type="text" id="mAddValue" placeholder="域名 / IP / 关键词，回车直接添加">';
+		html += '<input type="text" id="mAddValue" placeholder="域名 / IP / 关键词，回车直接添加">';
 		html += '<button class="btn btn-outline btn-sm" id="mProbe" type="button">测试</button>';
 		html += '<button class="btn btn-primary btn-sm" id="mAdd" type="button">＋ 添加</button>';
 		html += '</div>';
@@ -408,7 +407,9 @@
 			body.innerHTML =
 				renderHead() +
 				renderAddRow() +
-				'<div class="rule-list" id="mRules">' + renderRows() + '</div>';
+				'<div class="rule-list" id="mRules">' +
+				renderRows() +
+				'</div>';
 		} else {
 			body.innerHTML = renderHead() + editorNotice();
 		}
@@ -568,16 +569,17 @@
 	}
 
 	/**
-		 * 把 editor.pendingMoves 里记录的规则追加到各自的目标分组。
-		 * 移动的目标一定存在于 state.groups（菜单就是从那里取的），
-		 * 但仍容错处理：目标已不存在时静默跳过。
-		 */
+	 * 把 editor.pendingMoves 里记录的规则追加到各自的目标分组。
+	 * 移动的目标一定存在于 state.groups（菜单就是从那里取的），
+	 * 但仍容错处理：目标已不存在时静默跳过。
+	 */
 	function applyPendingMoves() {
 		var moves = (editor && editor.pendingMoves) || [];
 		if (!moves.length) return;
 
 		var byKey = new Map();
-		for (var i = 0; i < state.groups.length; i++) byKey.set(state.groups[i].key, state.groups[i]);
+		for (var i = 0; i < state.groups.length; i++)
+			byKey.set(state.groups[i].key, state.groups[i]);
 
 		for (var i = 0; i < moves.length; i++) {
 			var target = byKey.get(moves[i].targetKey);

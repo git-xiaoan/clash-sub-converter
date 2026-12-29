@@ -110,7 +110,8 @@ test('VMess：ws + tls + alpn 完整映射', () => {
 
 test('VMess：grpc / h2 传输层与缺字段返回 null', () => {
 	const grpc = parseVmess(
-		'vmess://' + b64(JSON.stringify({ add: 'a.com', port: 443, id: 'u', net: 'grpc', path: 'svc' })),
+		'vmess://' +
+			b64(JSON.stringify({ add: 'a.com', port: 443, id: 'u', net: 'grpc', path: 'svc' })),
 	);
 	assert.deepEqual(grpc['grpc-opts'], { 'grpc-service-name': 'svc' });
 

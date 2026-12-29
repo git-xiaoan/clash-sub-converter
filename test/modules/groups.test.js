@@ -17,12 +17,61 @@ const { toUpperKeywords, filterByExcludeKeywords } = require('../../src/converte
 /** 构造一组用户分组配置（模拟 config/model 的输出） */
 function userGroups(overrides = {}) {
 	const base = [
-		{ key: 'select', builtin: 'select', kind: 'builtin', name: '🚀 节点选择', type: 'select', enabled: true, defaultProxy: '♻️ 自动选择' },
-		{ key: 'auto', builtin: 'auto', kind: 'builtin', name: '♻️ 自动选择', type: 'url-test', enabled: true, defaultProxy: '♻️ 自动选择' },
-		{ key: 'domestic', builtin: 'domestic', kind: 'builtin', name: '🇨🇳 中国大陆', type: 'select', enabled: true, defaultProxy: 'DIRECT' },
-		{ key: 'regions', builtin: 'regions', kind: 'builtin', name: '🌏 地区分组', type: 'url-test', enabled: false, defaultProxy: '♻️ 自动选择' },
-		{ key: 'fallback', builtin: 'fallback', kind: 'builtin', name: '🐟 漏网之鱼', type: 'select', enabled: true, defaultProxy: '🚀 节点选择' },
-		{ key: 'telegram', ruleId: 'telegram', kind: 'rule', name: '💬 Telegram', type: 'select', enabled: true, defaultProxy: '♻️ 自动选择', rules: [] },
+		{
+			key: 'select',
+			builtin: 'select',
+			kind: 'builtin',
+			name: '🚀 节点选择',
+			type: 'select',
+			enabled: true,
+			defaultProxy: '♻️ 自动选择',
+		},
+		{
+			key: 'auto',
+			builtin: 'auto',
+			kind: 'builtin',
+			name: '♻️ 自动选择',
+			type: 'url-test',
+			enabled: true,
+			defaultProxy: '♻️ 自动选择',
+		},
+		{
+			key: 'domestic',
+			builtin: 'domestic',
+			kind: 'builtin',
+			name: '🇨🇳 中国大陆',
+			type: 'select',
+			enabled: true,
+			defaultProxy: 'DIRECT',
+		},
+		{
+			key: 'regions',
+			builtin: 'regions',
+			kind: 'builtin',
+			name: '🌏 地区分组',
+			type: 'url-test',
+			enabled: false,
+			defaultProxy: '♻️ 自动选择',
+		},
+		{
+			key: 'fallback',
+			builtin: 'fallback',
+			kind: 'builtin',
+			name: '🐟 漏网之鱼',
+			type: 'select',
+			enabled: true,
+			defaultProxy: '🚀 节点选择',
+		},
+		{
+			key: 'telegram',
+			ruleId: 'telegram',
+			kind: 'rule',
+			name: '💬 Telegram',
+			type: 'select',
+			enabled: true,
+			defaultProxy: '♻️ 自动选择',
+			rules: [],
+		},
 	];
 	if (overrides.append) base.push(...overrides.append);
 	return overrides.groups || base;
@@ -103,7 +152,9 @@ test('分组：地区组关闭时候选直接是具体节点', () => {
 
 test('分组：地区组开启时按地区生成，未识别归入「其他地区」', () => {
 	const groups = generateProxyGroups(NODES, {
-		userGroups: userGroups({ groups: userGroups().map(g => (g.key === 'regions' ? { ...g, enabled: true } : g)) }),
+		userGroups: userGroups({
+			groups: userGroups().map(g => (g.key === 'regions' ? { ...g, enabled: true } : g)),
+		}),
 	});
 	const names = groups.map(g => g.name);
 	assert.ok(names.includes('🇭🇰 香港'));
@@ -121,10 +172,7 @@ test('分组：中国大陆仅在有国内节点时生成（叶子组只列节�
 	assert.deepEqual(cn.proxies[0], 'DIRECT', 'defaultProxy 排头');
 	assert.ok(cn.proxies.includes('国内专线 01'));
 
-	const without = generateProxyGroups(
-		[{ name: '🇯🇵 日本 01' }],
-		{ userGroups: userGroups() },
-	);
+	const without = generateProxyGroups([{ name: '🇯🇵 日本 01' }], { userGroups: userGroups() });
 	assert.ok(!without.some(g => g.name === CN_LABEL));
 });
 
@@ -152,7 +200,17 @@ test('分组：自定义分组追加在规则组之后、漏网之鱼之前', ()
 	const groups = generateProxyGroups(NODES, {
 		userGroups: userGroups({
 			append: [
-				{ key: 'custom-1', ruleId: 'custom-1', custom: true, kind: 'rule', name: '🎯 自建', type: 'select', enabled: true, defaultProxy: '♻️ 自动选择', rules: [] },
+				{
+					key: 'custom-1',
+					ruleId: 'custom-1',
+					custom: true,
+					kind: 'rule',
+					name: '🎯 自建',
+					type: 'select',
+					enabled: true,
+					defaultProxy: '♻️ 自动选择',
+					rules: [],
+				},
 			],
 		}),
 	});
@@ -166,7 +224,17 @@ test('分组：自定义分组关闭时不生成', () => {
 	const groups = generateProxyGroups(NODES, {
 		userGroups: userGroups({
 			append: [
-				{ key: 'custom-1', ruleId: 'custom-1', custom: true, kind: 'rule', name: '🎯 自建', type: 'select', enabled: false, defaultProxy: '♻️ 自动选择', rules: [] },
+				{
+					key: 'custom-1',
+					ruleId: 'custom-1',
+					custom: true,
+					kind: 'rule',
+					name: '🎯 自建',
+					type: 'select',
+					enabled: false,
+					defaultProxy: '♻️ 自动选择',
+					rules: [],
+				},
 			],
 		}),
 	});
@@ -175,7 +243,9 @@ test('分组：自定义分组关闭时不生成', () => {
 
 test('分组：所有分组引用都存在且无环', () => {
 	const groups = generateProxyGroups(NODES, {
-		userGroups: userGroups({ groups: userGroups().map(g => (g.key === 'regions' ? { ...g, enabled: true } : g)) }),
+		userGroups: userGroups({
+			groups: userGroups().map(g => (g.key === 'regions' ? { ...g, enabled: true } : g)),
+		}),
 	});
 	const names = new Set(groups.map(g => g.name));
 	const builtins = new Set(['DIRECT', 'REJECT', 'PASS', 'GLOBAL']);

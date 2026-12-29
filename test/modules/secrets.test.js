@@ -67,10 +67,7 @@ test('防泄漏：mock 里的 UUID 是重复数字', () => {
 });
 
 test('防泄漏：REALITY / WireGuard 密钥解码后是可读占位明文', () => {
-	const keys = [
-		...fieldValues(mock, 'private-key'),
-		...fieldValues(mock, 'public-key'),
-	];
+	const keys = [...fieldValues(mock, 'private-key'), ...fieldValues(mock, 'public-key')];
 	assert.ok(keys.length >= 3, `应抽到至少 3 个密钥字段，实际 ${keys.length}`);
 
 	for (const k of keys) {
@@ -80,7 +77,11 @@ test('防泄漏：REALITY / WireGuard 密钥解码后是可读占位明文', () 
 			/^[\x20-\x7e]+$/.test(text) && /^[A-Z0-9_ ]+$/i.test(text),
 			`密钥「${k.slice(0, 20)}…」解码后不是可读明文（${JSON.stringify(text.slice(0, 20))}），可能粘贴了真实凭据`,
 		);
-		assert.match(text, /FAKE|MOCK|NOT_A_REAL|PLACEHOLDER|THIS_IS/i, `明文「${text}」看不出是假值`);
+		assert.match(
+			text,
+			/FAKE|MOCK|NOT_A_REAL|PLACEHOLDER|THIS_IS/i,
+			`明文「${text}」看不出是假值`,
+		);
 	}
 });
 
@@ -128,7 +129,10 @@ test('防泄漏：源码与文档里没有形如 token=<长 hex> 的凭据', () 
 			const p = path.join(dir, e.name);
 			if (e.isDirectory()) {
 				if (!SKIP_DIRS.has(e.name)) walk(p, out);
-			} else if (!SKIP_FILES.has(e.name) && /\.(js|json|md|html|css|yaml|yml)$/.test(e.name)) {
+			} else if (
+				!SKIP_FILES.has(e.name) &&
+				/\.(js|json|md|html|css|yaml|yml)$/.test(e.name)
+			) {
 				out.push(p);
 			}
 		}

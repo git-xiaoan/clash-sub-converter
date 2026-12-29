@@ -142,20 +142,20 @@ test('日志安全：safeUrl 抹掉 userinfo、凭据参数与长随机路径', 
 		fmt.safeUrl('https://user:pw@a.com/api/v1/client/subscribe?token=abc'),
 		'https://a.com/api/v1/client/subscribe?token=***',
 	);
-	assert.equal(
-		fmt.safeUrl('https://a.com/AbCdEfGhIjKlMnOpQrStUvWx1234'),
-		'https://a.com/***',
-	);
+	assert.equal(fmt.safeUrl('https://a.com/AbCdEfGhIjKlMnOpQrStUvWx1234'), 'https://a.com/***');
 	assert.equal(fmt.safeUrl(''), '(空)');
 	assert.equal(fmt.safeUrl('not a url'), 'not a url');
 });
 
 test('日志安全：safeUrl 与 countBy 通过主入口导出', () => {
 	assert.equal(typeof safeUrl, 'function');
-	assert.deepEqual(countBy([{ t: 'ss' }, { t: 'ss' }, { t: 'vmess' }], x => x.t), {
-		ss: 2,
-		vmess: 1,
-	});
+	assert.deepEqual(
+		countBy([{ t: 'ss' }, { t: 'ss' }, { t: 'vmess' }], x => x.t),
+		{
+			ss: 2,
+			vmess: 1,
+		},
+	);
 });
 
 // ===================== 小工具 =====================
@@ -241,9 +241,11 @@ test('Logger：fail 输出错误原因、栈与网络提示', () => {
 	const { dir, logger, cleanup } = tmpLogger();
 	try {
 		const inner = Object.assign(new Error('nope'), { code: 'ECONNREFUSED' });
-		logger.create('sub').fail('拉取失败', Object.assign(new Error('fetch failed'), { cause: inner }), {
-			status: 403,
-		});
+		logger
+			.create('sub')
+			.fail('拉取失败', Object.assign(new Error('fetch failed'), { cause: inner }), {
+				status: 403,
+			});
 		const text = fs.readFileSync(path.join(dir, 'app.log'), 'utf-8');
 		assert.match(text, /拉取失败/);
 		assert.match(text, /err=fetch failed/);

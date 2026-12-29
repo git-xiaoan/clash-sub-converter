@@ -117,7 +117,9 @@ test('API：POST /api/config 非法规则返回 400 且消息带序号', () =>
 			excludeKeywords: cfg.excludeKeywords,
 			removed: [],
 			groups: cfg.groups.map(g =>
-				g.key === 'openai' ? { ...g, rules: [{ type: 'IP-CIDR', value: '1.2.3.4/33' }] } : g,
+				g.key === 'openai'
+					? { ...g, rules: [{ type: 'IP-CIDR', value: '1.2.3.4/33' }] }
+					: g,
 			),
 		};
 		const res = await fetch(`${base}/api/config`, {
@@ -162,7 +164,10 @@ test('API：POST /api/config/reset 与 /restore', () =>
 			}),
 		});
 		let cur = await (await fetch(`${base}/api/config`)).json();
-		assert.deepEqual(cur.removedGroups.map(g => g.key), ['telegram']);
+		assert.deepEqual(
+			cur.removedGroups.map(g => g.key),
+			['telegram'],
+		);
 
 		const restore = await fetch(`${base}/api/config/restore`, {
 			method: 'POST',
@@ -234,54 +239,50 @@ test('SUB：缺 url 返回 400 且带 configUrl 提示', () =>
 	}));
 
 test('SUB：成功拉取并输出 Clash YAML', () =>
-	withApp(
-		async (base, airport) => {
-			const res = await fetch(`${base}/sub?target=clash&url=${encodeURIComponent(airport + '/sub.yaml')}`);
-			assert.equal(res.status, 200);
-			assert.match(res.headers.get('content-type'), /yaml/);
-			const text = await res.text();
-			assert.match(text, /proxy-groups:/);
-			assert.match(text, /🇭🇰 香港 01/);
-			assert.equal(res.headers.get('subscription-userinfo'), 'upload=1; download=2; total=100');
-		},
-		airportRoutes,
-	));
+	withApp(async (base, airport) => {
+		const res = await fetch(
+			`${base}/sub?target=clash&url=${encodeURIComponent(airport + '/sub.yaml')}`,
+		);
+		assert.equal(res.status, 200);
+		assert.match(res.headers.get('content-type'), /yaml/);
+		const text = await res.text();
+		assert.match(text, /proxy-groups:/);
+		assert.match(text, /🇭🇰 香港 01/);
+		assert.equal(res.headers.get('subscription-userinfo'), 'upload=1; download=2; total=100');
+	}, airportRoutes));
 
 test('SUB：target=surge 输出文本并转 FINAL', () =>
-	withApp(
-		async (base, airport) => {
-			const res = await fetch(`${base}/sub?target=surge&url=${encodeURIComponent(airport + '/sub.yaml')}`);
-			assert.equal(res.status, 200);
-			assert.match(res.headers.get('content-type'), /text\/plain/);
-			const text = await res.text();
-			assert.match(text, /\[Proxy\]/);
-			assert.match(text, /FINAL,/);
-		},
-		airportRoutes,
-	));
+	withApp(async (base, airport) => {
+		const res = await fetch(
+			`${base}/sub?target=surge&url=${encodeURIComponent(airport + '/sub.yaml')}`,
+		);
+		assert.equal(res.status, 200);
+		assert.match(res.headers.get('content-type'), /text\/plain/);
+		const text = await res.text();
+		assert.match(text, /\[Proxy\]/);
+		assert.match(text, /FINAL,/);
+	}, airportRoutes));
 
 test('SUB：全部订阅拉取失败返回 400 并附 failures', () =>
-	withApp(
-		async (base, airport) => {
-			const res = await fetch(`${base}/sub?target=clash&url=${encodeURIComponent(airport + '/broken')}`);
-			assert.equal(res.status, 400);
-			const body = await res.json();
-			assert.match(body.error, /Failed to fetch/);
-			assert.ok(Array.isArray(body.failures) && body.failures.length === 1);
-			assert.equal(body.failures[0].status, 403);
-		},
-		airportRoutes,
-	));
+	withApp(async (base, airport) => {
+		const res = await fetch(
+			`${base}/sub?target=clash&url=${encodeURIComponent(airport + '/broken')}`,
+		);
+		assert.equal(res.status, 400);
+		const body = await res.json();
+		assert.match(body.error, /Failed to fetch/);
+		assert.ok(Array.isArray(body.failures) && body.failures.length === 1);
+		assert.equal(body.failures[0].status, 403);
+	}, airportRoutes));
 
 test('SUB：解析不出节点返回 400', () =>
-	withApp(
-		async (base, airport) => {
-			const res = await fetch(`${base}/sub?target=clash&url=${encodeURIComponent(airport + '/empty.yaml')}`);
-			assert.equal(res.status, 400);
-			assert.match((await res.json()).error, /No valid proxies/);
-		},
-		airportRoutes,
-	));
+	withApp(async (base, airport) => {
+		const res = await fetch(
+			`${base}/sub?target=clash&url=${encodeURIComponent(airport + '/empty.yaml')}`,
+		);
+		assert.equal(res.status, 400);
+		assert.match((await res.json()).error, /No valid proxies/);
+	}, airportRoutes));
 
 test('SUB：订阅份数超过上限返回 400', () =>
 	withApp(async base => {
@@ -292,33 +293,27 @@ test('SUB：订阅份数超过上限返回 400', () =>
 	}));
 
 test('SUB：include 只保留匹配的规则组', () =>
-	withApp(
-		async (base, airport) => {
-			const res = await fetch(
-				`${base}/sub?target=clash&include=openai&url=${encodeURIComponent(airport + '/sub.yaml')}`,
-			);
-			assert.equal(res.status, 200);
-			const text = await res.text();
-			assert.match(text, /🤖 OpenAI/);
-			assert.ok(!text.includes('🎬 Netflix'), '未 include 的规则组不应生成');
-		},
-		airportRoutes,
-	));
+	withApp(async (base, airport) => {
+		const res = await fetch(
+			`${base}/sub?target=clash&include=openai&url=${encodeURIComponent(airport + '/sub.yaml')}`,
+		);
+		assert.equal(res.status, 200);
+		const text = await res.text();
+		assert.match(text, /🤖 OpenAI/);
+		assert.ok(!text.includes('🎬 Netflix'), '未 include 的规则组不应生成');
+	}, airportRoutes));
 
 test('SUB：?ua= 会覆盖配置里的 UA', () =>
-	withApp(
-		async (base, airport) => {
-			let seen = '';
-			airportRoutes['/ua-check'] = (req, res) => {
-				seen = req.headers['user-agent'];
-				res.end(SUB_BODY);
-			};
-			const res = await fetch(
-				`${base}/sub?target=clash&ua=query-ua%2F1.0&url=${encodeURIComponent(airport + '/ua-check')}`,
-			);
-			assert.equal(res.status, 200);
-			assert.equal(seen, 'query-ua/1.0');
-			delete airportRoutes['/ua-check'];
-		},
-		airportRoutes,
-	));
+	withApp(async (base, airport) => {
+		let seen = '';
+		airportRoutes['/ua-check'] = (req, res) => {
+			seen = req.headers['user-agent'];
+			res.end(SUB_BODY);
+		};
+		const res = await fetch(
+			`${base}/sub?target=clash&ua=query-ua%2F1.0&url=${encodeURIComponent(airport + '/ua-check')}`,
+		);
+		assert.equal(res.status, 200);
+		assert.equal(seen, 'query-ua/1.0');
+		delete airportRoutes['/ua-check'];
+	}, airportRoutes));

@@ -160,7 +160,10 @@ test('前端 store：applyConfig 覆盖各状态字段', () => {
 	assert.equal(CP.state.nodeFilters.hideDomestic, true);
 	assert.deepEqual(CP.state.excludeKeywords, ['流量']);
 	assert.equal(CP.state.groups.length, 1);
-	assert.deepEqual(CP.state.removedGroups.map(g => g.key), ['telegram']);
+	assert.deepEqual(
+		CP.state.removedGroups.map(g => g.key),
+		['telegram'],
+	);
 	assert.deepEqual(CP.state.options.ruleTypes, ['DOMAIN']);
 });
 
@@ -171,9 +174,35 @@ test('前端 store：pushConfig 提交 removed 与自定义分组规则', async 
 	CP.state.excludeKeywords = ['流量'];
 	CP.state.removedGroups = [{ key: 'telegram', name: 'Telegram' }];
 	CP.state.groups = [
-		{ ruleId: 'openai', builtin: undefined, name: 'OpenAI', type: 'select', enabled: true, defaultProxy: 'DIRECT', customized: true, rules: [{ type: 'DOMAIN', value: 'a.com' }] },
-		{ ruleId: 'custom-1', custom: true, name: '🎯 自建', type: 'select', enabled: true, defaultProxy: 'DIRECT', customized: true, rules: [{ type: 'DOMAIN', value: 'b.com' }] },
-		{ ruleId: 'netflix', name: 'Netflix', type: 'select', enabled: true, defaultProxy: 'DIRECT', customized: false, rules: [] },
+		{
+			ruleId: 'openai',
+			builtin: undefined,
+			name: 'OpenAI',
+			type: 'select',
+			enabled: true,
+			defaultProxy: 'DIRECT',
+			customized: true,
+			rules: [{ type: 'DOMAIN', value: 'a.com' }],
+		},
+		{
+			ruleId: 'custom-1',
+			custom: true,
+			name: '🎯 自建',
+			type: 'select',
+			enabled: true,
+			defaultProxy: 'DIRECT',
+			customized: true,
+			rules: [{ type: 'DOMAIN', value: 'b.com' }],
+		},
+		{
+			ruleId: 'netflix',
+			name: 'Netflix',
+			type: 'select',
+			enabled: true,
+			defaultProxy: 'DIRECT',
+			customized: false,
+			rules: [],
+		},
 	];
 
 	let captured = null;
@@ -323,7 +352,11 @@ test('前端 groups：已删除分组提示条按 removedGroups 显示', () => {
 
 test('前端 editor：openNew 打开空白新建面板', () => {
 	const { CP, elements } = loadFrontend();
-	CP.state.options = { groupTypes: ['select', 'url-test'], ruleTypes: ['DOMAIN', 'DOMAIN-SUFFIX'], proxyChoices: [] };
+	CP.state.options = {
+		groupTypes: ['select', 'url-test'],
+		ruleTypes: ['DOMAIN', 'DOMAIN-SUFFIX'],
+		proxyChoices: [],
+	};
 	CP.state.groups = [];
 
 	CP.editor.openNew();
@@ -462,5 +495,3 @@ test('前端 editor：移动到不存在的分组时不产生任何改动', () =
 	assert.equal(CP.state.groups[0].ruleCount, 1, '目标不存在时规则应留在原分组');
 	assert.equal(CP.state.groups[1].ruleCount, 1, 'B 组不受影响');
 });
-
-

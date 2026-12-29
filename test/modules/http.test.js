@@ -46,7 +46,10 @@ test('拉取：成功返回正文并解析元信息头', () =>
 	withServer(
 		{
 			'/sub': (req, res) => {
-				res.setHeader('subscription-userinfo', 'upload=1; download=2; total=100; expire=1794066971');
+				res.setHeader(
+					'subscription-userinfo',
+					'upload=1; download=2; total=100; expire=1794066971',
+				);
 				res.setHeader('profile-web-page-url', 'https://airport.example');
 				res.setHeader('profile-update-interval', '24');
 				res.setHeader('content-disposition', 'attachment; filename="airport.yaml"');
@@ -57,7 +60,12 @@ test('拉取：成功返回正文并解析元信息头', () =>
 		async base => {
 			const r = await requestSubscription(`${base}/sub`);
 			assert.equal(r.text, 'proxies: []');
-			assert.deepEqual(r.userInfo, { upload: 1, download: 2, total: 100, expire: 1794066971 });
+			assert.deepEqual(r.userInfo, {
+				upload: 1,
+				download: 2,
+				total: 100,
+				expire: 1794066971,
+			});
 			assert.equal(r.homeUrl, 'https://airport.example/');
 			assert.equal(r.updateInterval, '24');
 			assert.equal(r.fileName, 'airport.yaml');
@@ -268,10 +276,23 @@ function mockRes() {
 test('转发：多份订阅的流量累加、其余取第一份非空', () => {
 	const res = mockRes();
 	applySubscriptionHeaders(res, [
-		{ userInfo: { upload: 1, download: 2, total: 10 }, homeUrl: '', updateInterval: '', fileName: '' },
-		{ userInfo: { upload: 3, download: 4, total: 20, expire: 100 }, homeUrl: 'https://a.example', updateInterval: '12', fileName: 'a.yaml' },
+		{
+			userInfo: { upload: 1, download: 2, total: 10 },
+			homeUrl: '',
+			updateInterval: '',
+			fileName: '',
+		},
+		{
+			userInfo: { upload: 3, download: 4, total: 20, expire: 100 },
+			homeUrl: 'https://a.example',
+			updateInterval: '12',
+			fileName: 'a.yaml',
+		},
 	]);
-	assert.equal(res.headers['subscription-userinfo'], 'upload=4; download=6; total=30; expire=100');
+	assert.equal(
+		res.headers['subscription-userinfo'],
+		'upload=4; download=6; total=30; expire=100',
+	);
 	assert.equal(res.headers['profile-web-page-url'], 'https://a.example');
 	assert.equal(res.headers['profile-update-interval'], '12');
 	assert.match(res.headers['content-disposition'], /a\.yaml/);

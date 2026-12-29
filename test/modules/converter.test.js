@@ -39,7 +39,14 @@ test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
 const NODES = [
 	{ name: '🇭🇰 香港 01', type: 'trojan', server: 'a.com', port: 443, password: 'p' },
-	{ name: '🇯🇵 日本 01', type: 'ss', server: 'b.com', port: 443, cipher: 'aes-256-gcm', password: 'p' },
+	{
+		name: '🇯🇵 日本 01',
+		type: 'ss',
+		server: 'b.com',
+		port: 443,
+		cipher: 'aes-256-gcm',
+		password: 'p',
+	},
 	{ name: '国内专线 01', type: 'trojan', server: 'c.com', port: 443, password: 'p' },
 	{ name: 'DIRECT', type: 'trojan', server: 'd.com', port: 443, password: 'p' },
 ];
@@ -47,8 +54,14 @@ const NODES = [
 // ===================== node-filters =====================
 
 test('节点过滤：内置策略名与分组名冲突时改名', () => {
-	const out = dedupeAndRenameReserved([{ name: 'DIRECT' }, { name: '🚀 节点选择' }], ['🚀 节点选择']);
-	assert.deepEqual(out.map(p => p.name), ['DIRECT (节点)', '🚀 节点选择 (节点)']);
+	const out = dedupeAndRenameReserved(
+		[{ name: 'DIRECT' }, { name: '🚀 节点选择' }],
+		['🚀 节点选择'],
+	);
+	assert.deepEqual(
+		out.map(p => p.name),
+		['DIRECT (节点)', '🚀 节点选择 (节点)'],
+	);
 	assert.ok(RESERVED_PROXY_NAMES.has('REJECT'));
 });
 
@@ -59,12 +72,11 @@ test('节点过滤：同时存在 DIRECT 节点与 DIRECT (节点) 时去重保�
 });
 
 test('节点过滤：关键词排除，大小写不敏感', () => {
-	const out = applyNodeFilters(
-		[{ name: '香港 流量 01' }, { name: '日本 01' }],
-		{},
-		['流量'],
+	const out = applyNodeFilters([{ name: '香港 流量 01' }, { name: '日本 01' }], {}, ['流量']);
+	assert.deepEqual(
+		out.map(p => p.name),
+		['日本 01'],
 	);
-	assert.deepEqual(out.map(p => p.name), ['日本 01']);
 });
 
 test('节点过滤：隐藏国内 / 隐藏国际互斥；同时开启等于不过滤', () => {
@@ -176,7 +188,12 @@ test('分组计划：include/exclude 只能关不能开', () => {
 
 test('分组计划：rulePlan 产出 flags / overrides / names / extraGroups', () => {
 	const plan = rulePlan([
-		{ ruleId: 'openai', name: '改名', enabled: false, rules: [{ type: 'DOMAIN', value: 'a.com' }] },
+		{
+			ruleId: 'openai',
+			name: '改名',
+			enabled: false,
+			rules: [{ type: 'DOMAIN', value: 'a.com' }],
+		},
 		{ ruleId: 'custom-1', custom: true, name: '🎯 自建', enabled: true },
 	]);
 	assert.equal(plan.flags.openai, false);
@@ -186,14 +203,26 @@ test('分组计划：rulePlan 产出 flags / overrides / names / extraGroups', (
 });
 
 test('分组计划：非法规则被跳过而不是抛错', () => {
-	const plan = rulePlan([{ ruleId: 'openai', name: '🤖 OpenAI', enabled: true, rules: [{ type: 'MATCH', value: 'X' }] }]);
+	const plan = rulePlan([
+		{
+			ruleId: 'openai',
+			name: '🤖 OpenAI',
+			enabled: true,
+			rules: [{ type: 'MATCH', value: 'X' }],
+		},
+	]);
 	assert.equal(plan.overrides.openai, undefined);
 });
 
 // ===================== convertToClash =====================
 
 test('Clash 转换：输出合法 YAML，分组与规则自洽', () => {
-	const { yaml: text, totalNodes, filteredNodes, groups } = convertToClash(NODES, {
+	const {
+		yaml: text,
+		totalNodes,
+		filteredNodes,
+		groups,
+	} = convertToClash(NODES, {
 		userGroups: null,
 		nodeFilters: {},
 		excludeKeywords: [],
@@ -208,7 +237,13 @@ test('Clash 转换：输出合法 YAML，分组与规则自洽', () => {
 	assert.ok(doc.rules.includes('GEOIP,CN,DIRECT'));
 
 	// 所有规则出口都必须存在于分组或内置策略里
-	const names = new Set([...doc['proxy-groups'].map(g => g.name), 'DIRECT', 'REJECT', 'PASS', 'GLOBAL']);
+	const names = new Set([
+		...doc['proxy-groups'].map(g => g.name),
+		'DIRECT',
+		'REJECT',
+		'PASS',
+		'GLOBAL',
+	]);
 	for (const rule of doc.rules) {
 		const parts = rule.split(',');
 		const target = /^(MATCH|FINAL)$/i.test(parts[0]) ? parts[1] : parts[parts.length - 1];
@@ -216,15 +251,21 @@ test('Clash 转换：输出合法 YAML，分组与规则自洽', () => {
 		assert.ok(names.has(target), `规则 ${rule} 的出口 ${target} 不存在`);
 	}
 
-	assert.ok(groups.some(g => g.type === 'system'), '应含系统条目');
+	assert.ok(
+		groups.some(g => g.type === 'system'),
+		'应含系统条目',
+	);
 });
 
 test('Clash 转换：拒绝节点与分组同名（自动改名）', () => {
-	const { yaml: text } = convertToClash([{ name: 'DIRECT', type: 'trojan', server: 'a.com', port: 443, password: 'p' }], {
-		userGroups: null,
-		nodeFilters: {},
-		excludeKeywords: [],
-	});
+	const { yaml: text } = convertToClash(
+		[{ name: 'DIRECT', type: 'trojan', server: 'a.com', port: 443, password: 'p' }],
+		{
+			userGroups: null,
+			nodeFilters: {},
+			excludeKeywords: [],
+		},
+	);
 	const doc = yaml.load(text);
 	assert.ok(doc.proxies.some(p => p.name === 'DIRECT (节点)'));
 });
@@ -243,11 +284,14 @@ test('Clash 转换：透传源 DNS 并清理 geosite', () => {
 test('Clash 转换：全部节点被过滤时抛错', () => {
 	assert.throws(
 		() =>
-			convertToClash([{ name: '流量 01', type: 'trojan', server: 'a.com', port: 443, password: 'p' }], {
-				userGroups: null,
-				nodeFilters: {},
-				excludeKeywords: ['流量'],
-			}),
+			convertToClash(
+				[{ name: '流量 01', type: 'trojan', server: 'a.com', port: 443, password: 'p' }],
+				{
+					userGroups: null,
+					nodeFilters: {},
+					excludeKeywords: ['流量'],
+				},
+			),
 		/全部 1 个节点都被过滤/,
 	);
 });
@@ -277,8 +321,23 @@ test('Surge 转换：不支持的协议被跳过，分组不引用它们', () =>
 
 test('Surge 转换：ss / socks5 / http / snell / hysteria2 语法', () => {
 	const nodes = [
-		{ name: 'SS', type: 'ss', server: 'a.com', port: 443, cipher: 'aes-256-gcm', password: 'p' },
-		{ name: 'S5', type: 'socks5', server: 'b.com', port: 1080, username: 'u', password: 'p', tls: true },
+		{
+			name: 'SS',
+			type: 'ss',
+			server: 'a.com',
+			port: 443,
+			cipher: 'aes-256-gcm',
+			password: 'p',
+		},
+		{
+			name: 'S5',
+			type: 'socks5',
+			server: 'b.com',
+			port: 1080,
+			username: 'u',
+			password: 'p',
+			tls: true,
+		},
 		{ name: 'HT', type: 'http', server: 'c.com', port: 8080 },
 		{ name: 'SN', type: 'snell', server: 'd.com', port: 443, psk: 'k', version: 3 },
 		{ name: 'H2', type: 'hysteria2', server: 'e.com', port: 443, password: 'p', sni: 's' },

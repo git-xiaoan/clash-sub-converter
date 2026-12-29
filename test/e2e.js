@@ -67,7 +67,9 @@ function buildSources() {
 	// URI 列表（从解析结果反推不现实，这里直接用少量真实 URI 行）
 	const uriList = [
 		'trojan://pass@a.example.com:443?sni=a.example.com#%F0%9F%87%AD%F0%9F%87%B0%20%E9%A6%99%E6%B8%AF%2001',
-		'ss://' + Buffer.from('aes-128-gcm:pass').toString('base64') + '@b.example.com:8388#%F0%9F%87%AF%F0%9F%87%B5%20%E6%97%A5%E6%9C%AC%2001',
+		'ss://' +
+			Buffer.from('aes-128-gcm:pass').toString('base64') +
+			'@b.example.com:8388#%F0%9F%87%AF%F0%9F%87%B5%20%E6%97%A5%E6%9C%AC%2001',
 		'vless://11111111-1111-1111-1111-111111111111@c.example.com:443?type=ws&path=%2Fws&security=tls#%F0%9F%87%BA%F0%9F%87%B8%20%E7%BE%8E%E5%9B%BD%2001',
 	].join('\n');
 
@@ -136,7 +138,8 @@ function createAirport() {
 	});
 
 	return {
-		listen: () => new Promise(r => server.listen(0, '127.0.0.1', () => r(server.address().port))),
+		listen: () =>
+			new Promise(r => server.listen(0, '127.0.0.1', () => r(server.address().port))),
 		close: () => new Promise(r => server.close(r)),
 		routes,
 	};
@@ -219,7 +222,10 @@ async function run() {
 		await check('GET /api/user-agents 返回预设', async () => {
 			const { presets } = await (await fetch(`${S}/api/user-agents`)).json();
 			assert(Array.isArray(presets) && presets.length > 0, 'presets 为空');
-			assert(presets.some(p => p.id === 'auto'), '缺少 auto 预设');
+			assert(
+				presets.some(p => p.id === 'auto'),
+				'缺少 auto 预设',
+			);
 			return `${presets.length} 个预设`;
 		});
 
@@ -355,10 +361,16 @@ async function run() {
 			assert(clashYaml.includes('e2e.test'), '自定义规则未进入输出');
 
 			const userinfo = res.headers.get('subscription-userinfo');
-			assert(userinfo && userinfo.includes('total=107374182400'), `元信息未转发：${userinfo}`);
+			assert(
+				userinfo && userinfo.includes('total=107374182400'),
+				`元信息未转发：${userinfo}`,
+			);
 			assert(res.headers.get('profile-web-page-url'), '官网地址未转发');
 			assert(res.headers.get('profile-update-interval') === '24', '更新间隔未转发');
-			assert(/attachment;/.test(res.headers.get('content-disposition') || ''), '文件名未转发');
+			assert(
+				/attachment;/.test(res.headers.get('content-disposition') || ''),
+				'文件名未转发',
+			);
 
 			return `${(Buffer.byteLength(clashYaml) / 1024).toFixed(1)}KB · 元信息 4 项`;
 		});
@@ -466,7 +478,9 @@ async function run() {
 		});
 
 		await check('GET /sub 非法协议被拒绝', async () => {
-			const res = await fetch(`${S}/sub?target=clash&url=${encodeURIComponent('file:///etc/passwd')}`);
+			const res = await fetch(
+				`${S}/sub?target=clash&url=${encodeURIComponent('file:///etc/passwd')}`,
+			);
 			assert(res.status === 400, `状态 ${res.status}`);
 			return 'file:// 被拒';
 		});
@@ -511,7 +525,10 @@ async function run() {
 					timeout: 30000,
 				});
 				const text = String(out);
-				assert(/configuration file .* test is successful/i.test(text), `内核输出异常：${text.slice(0, 200)}`);
+				assert(
+					/configuration file .* test is successful/i.test(text),
+					`内核输出异常：${text.slice(0, 200)}`,
+				);
 				return 'mihomo -t 通过';
 			} catch (err) {
 				const detail = String(err.stderr || err.stdout || err.message);

@@ -23,7 +23,17 @@ const store = require('../../src/config/store');
 const model = require('../../src/config/model');
 const ua = require('../../src/http/ua-presets');
 
-const { readConfig, saveConfig, resetConfig, restoreGroups, createCustomGroup, catalog, isCustomId, CONFIG_PATH, RULES_PATH } = model;
+const {
+	readConfig,
+	saveConfig,
+	resetConfig,
+	restoreGroups,
+	createCustomGroup,
+	catalog,
+	isCustomId,
+	CONFIG_PATH,
+	RULES_PATH,
+} = model;
 
 test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
@@ -97,7 +107,8 @@ test('store：原子写入不留临时文件', () => {
 
 test('model：出厂目录含内置分组与全部规则分组，key 唯一', () => {
 	const keys = catalog().map(g => g.key);
-	for (const k of ['select', 'auto', 'domestic', 'regions', 'fallback']) assert.ok(keys.includes(k));
+	for (const k of ['select', 'auto', 'domestic', 'regions', 'fallback'])
+		assert.ok(keys.includes(k));
 	assert.ok(keys.includes('openai'));
 	assert.ok(!keys.includes('common'), 'common 不生成分组');
 	assert.equal(new Set(keys).size, keys.length);
@@ -134,13 +145,21 @@ test('model：默认值等于出厂时不落盘任何差异字段', () => {
 test('model：删除分组只记 key，可 restore 回原位置', () => {
 	resetConfig();
 	const cfg = readConfig();
-	const removed = saveConfig(fullConfig({ removed: ['telegram'], groups: cfg.groups.filter(g => g.key !== 'telegram') }));
+	const removed = saveConfig(
+		fullConfig({ removed: ['telegram'], groups: cfg.groups.filter(g => g.key !== 'telegram') }),
+	);
 	assert.ok(!removed.groups.some(g => g.key === 'telegram'));
-	assert.deepEqual(removed.removedGroups.map(g => g.key), ['telegram']);
+	assert.deepEqual(
+		removed.removedGroups.map(g => g.key),
+		['telegram'],
+	);
 
 	const restored = restoreGroups(['telegram']);
 	assert.deepEqual(restored.restored, ['telegram']);
-	assert.deepEqual(restored.config.groups.map(g => g.key), catalog().map(g => g.key));
+	assert.deepEqual(
+		restored.config.groups.map(g => g.key),
+		catalog().map(g => g.key),
+	);
 	resetConfig();
 });
 
@@ -150,12 +169,18 @@ test('model：overrides 只记与出厂不同的字段', () => {
 	const saved = saveConfig(
 		fullConfig({
 			groups: cfg.groups.map(g =>
-				g.key === 'openai' ? { ...g, enabled: false, name: '自定义', defaultProxy: 'DIRECT' } : g,
+				g.key === 'openai'
+					? { ...g, enabled: false, name: '自定义', defaultProxy: 'DIRECT' }
+					: g,
 			),
 		}),
 	);
 	const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));
-	assert.deepEqual(raw.overrides.openai, { name: '自定义', enabled: false, defaultProxy: 'DIRECT' });
+	assert.deepEqual(raw.overrides.openai, {
+		name: '自定义',
+		enabled: false,
+		defaultProxy: 'DIRECT',
+	});
 	assert.equal(saved.groups.find(g => g.key === 'openai').name, '自定义');
 	resetConfig();
 });
@@ -203,7 +228,14 @@ test('model：无效的规则覆盖被忽略而不是让整份配置失效', () 
 test('model：分组名重复 / 与内置重名被拒绝', () => {
 	resetConfig();
 	assert.throws(
-		() => saveConfig(fullConfig({ groups: readConfig().groups.map(g => (g.key === 'openai' ? { ...g, name: '💬 Telegram' } : g)) })),
+		() =>
+			saveConfig(
+				fullConfig({
+					groups: readConfig().groups.map(g =>
+						g.key === 'openai' ? { ...g, name: '💬 Telegram' } : g,
+					),
+				}),
+			),
 		/重复|重名/,
 	);
 	resetConfig();
@@ -221,7 +253,10 @@ test('model：创建自定义分组、id 递增、落盘到 custom', () => {
 	assert.notEqual(second.id, id);
 
 	const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));
-	assert.deepEqual(raw.custom.map(c => c.id), [id, second.id]);
+	assert.deepEqual(
+		raw.custom.map(c => c.id),
+		[id, second.id],
+	);
 	resetConfig();
 });
 
@@ -240,7 +275,9 @@ test('model：删除自定义分组后规则一并清空', () => {
 	const { id, config } = createCustomGroup({ name: '🎯 A' });
 	saveConfig(
 		fullConfig({
-			groups: config.groups.map(g => (g.key === id ? { ...g, rules: [{ type: 'DOMAIN', value: 'a.com' }] } : g)),
+			groups: config.groups.map(g =>
+				g.key === id ? { ...g, rules: [{ type: 'DOMAIN', value: 'a.com' }] } : g,
+			),
 		}),
 	);
 	assert.ok(fs.existsSync(RULES_PATH));
@@ -295,7 +332,10 @@ test('UA：resolveUserAgent 覆盖 custom / auto / 预设 / 无效 id', () => {
 		'my-ua/1.0',
 	);
 	// custom 未填 → 回退默认预设
-	assert.equal(ua.resolveUserAgent({ userAgent: 'custom', customUserAgent: '' }, '').ua, presetUa);
+	assert.equal(
+		ua.resolveUserAgent({ userAgent: 'custom', customUserAgent: '' }, '').ua,
+		presetUa,
+	);
 
 	// auto + 代理客户端 → 透传
 	assert.equal(

@@ -96,10 +96,7 @@ test('入口：/sub 开启 CORS 并暴露订阅信息头', () =>
 	withServer(async base => {
 		const res = await fetch(`${base}/sub`);
 		assert.equal(res.headers.get('access-control-allow-origin'), '*');
-		assert.match(
-			res.headers.get('access-control-expose-headers'),
-			/subscription-userinfo/,
-		);
+		assert.match(res.headers.get('access-control-expose-headers'), /subscription-userinfo/);
 		// 缺 url → 400
 		assert.equal(res.status, 400);
 	}));

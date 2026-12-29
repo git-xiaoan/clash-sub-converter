@@ -309,7 +309,10 @@ test('配置：删除的分组不再出现在清单里，且可通过 restore �
 			groups: cfg.groups.filter(g => g.key !== 'telegram'),
 		});
 		assert.ok(!saved.groups.some(g => g.key === 'telegram'));
-		assert.deepEqual(saved.removedGroups.map(g => g.key), ['telegram']);
+		assert.deepEqual(
+			saved.removedGroups.map(g => g.key),
+			['telegram'],
+		);
 		assert.deepEqual(
 			readConfig().groups.map(g => g.key),
 			saved.groups.map(g => g.key),
@@ -321,7 +324,9 @@ test('配置：删除的分组不再出现在清单里，且可通过 restore �
 		assert.deepEqual(restored.config.removedGroups, []);
 		assert.equal(
 			restored.config.groups.map(g => g.key).join(','),
-			catalog().map(g => g.key).join(','),
+			catalog()
+				.map(g => g.key)
+				.join(','),
 		);
 	} finally {
 		resetConfig();
@@ -332,7 +337,10 @@ test('配置：出厂目录新增分组后无需同步，自动出现在清单�
 	try {
 		// 没写过任何配置时，清单就是完整出厂目录
 		const keys = readConfig().groups.map(g => g.key);
-		assert.deepEqual(keys, catalog().map(g => g.key));
+		assert.deepEqual(
+			keys,
+			catalog().map(g => g.key),
+		);
 		assert.deepEqual(readConfig().removedGroups, []);
 	} finally {
 		resetConfig();
@@ -351,7 +359,10 @@ test('配置：内部锁定分组不可被删除', () => {
 		});
 		assert.deepEqual(saved.removedGroups, []);
 		for (const key of ['select', 'auto', 'fallback']) {
-			assert.ok(saved.groups.some(g => g.key === key), `${key} 必须保留`);
+			assert.ok(
+				saved.groups.some(g => g.key === key),
+				`${key} 必须保留`,
+			);
 		}
 	} finally {
 		resetConfig();
@@ -462,7 +473,9 @@ test('自定义分组：可以创建、追加在末尾，并能带规则落盘',
 			nodeFilters: config.nodeFilters,
 			excludeKeywords: config.excludeKeywords,
 			groups: config.groups.map(x =>
-				x.key === id ? { ...x, rules: [{ type: 'DOMAIN-SUFFIX', value: 'example.com' }] } : x,
+				x.key === id
+					? { ...x, rules: [{ type: 'DOMAIN-SUFFIX', value: 'example.com' }] }
+					: x,
 			),
 		});
 		const rulesRaw = JSON.parse(fs.readFileSync(RULES_PATH, 'utf-8'));
@@ -522,7 +535,9 @@ test('自定义分组：规则进入 Clash 输出，出口是新分组名', () =
 			nodeFilters: config.nodeFilters,
 			excludeKeywords: config.excludeKeywords,
 			groups: config.groups.map(x =>
-				x.key === id ? { ...x, rules: [{ type: 'DOMAIN-SUFFIX', value: 'custom.test' }] } : x,
+				x.key === id
+					? { ...x, rules: [{ type: 'DOMAIN-SUFFIX', value: 'custom.test' }] }
+					: x,
 			),
 		});
 
